@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAZA BY CANNA CURATORS™ | The Luxury Botanical Ecosystem</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;700&family=Montserrat:wght@300;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #040404;
+            --bg-surface: #0B100B;
+            --accent: #00FF88;
+            --accent-glow: rgba(0, 255, 136, 0.3);
+            --text-main: #FFFFFF;
+            --text-muted: #A0A0A0;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* --- Custom Cursor --- */
+        #cursor {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 10000;
+            transition: transform 0.1s ease;
+        }
+
+        #cursor-follower {
+            width: 40px;
+            height: 40px;
+            border: 1px solid var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s ease, width 0.3s, height 0.3s;
+        }
+
+        /* --- Loading Screen --- */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 10001;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1s ease;
+        }
+
+        .loader-logo {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            letter-spacing: 10px;
+            font-size: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { opacity: 0.2; }
+        }
+
+        /* --- Navigation --- */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 30px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.8), transparent);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .logo {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: var(--accent);
+        }
+
+        /* --- Hero Section --- */
+        .hero {
+            height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #0B150B 0%, #040404 100%);
+        }
+
+        .hero-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.4;
+            filter: grayscale(100%) brightness(0.6);
+        }
+
+        .hero-content {
+            z-index: 10;
+            max-width: 900px;
+        }
+
+        .hero h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800;
+            font-size: clamp(3rem, 10vw, 8rem);
+            line-height: 0.9;
+            text-transform: uppercase;
+            letter-spacing: -2px;
+            margin-bottom: 20px;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .cta-btn {
+            padding: 18px 45px;
+            background: transparent;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            opacity: 0;
+        }
+
+        .cta-btn:hover {
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 0 30px var(--accent-glow);
+        }
+
+        /* --- Four Worlds Grid --- */
+        .worlds {
+            padding: 100px 5%;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .world-card {
+            height: 600px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 5px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: flex-end;
+            padding: 50px;
+            transition: var(--transition);
+        }
+
+        .world-card img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+            transition: transform 1.2s ease;
+            filter: brightness(0.5) contrast(1.1);
+        }
+
+        .world-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .world-card:hover {
+            border-color: var(--accent);
+            box-shadow: inset 0 0 50px rgba(0, 255, 136, 0.1);
+        }
+
+        .world-content {
+            z-index: 2;
+        }
+
+        .world-tag {
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-size: 0.7rem;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .world-card h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 3rem;
+            text-transform: uppercase;
+        }
+
+        /* --- Products Section --- */
+        .shop-header {
+            padding: 100px 5% 50px;
+            text-align: center;
+        }
+
+        .shop-header h2 {
+            font-size: 4rem;
+            text-transform: uppercase;
+            letter-spacing: 10px;
+        }
+
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .filter-item {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid transparent;
+            transition: var(--transition);
+        }
+
+        .filter-item.active, .filter-item:hover {
+            color: var(--accent);
+            border-bottom: 1px solid var(--accent);
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            padding: 0 5%;
+        }
+
+        .product-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            padding: 30px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--accent);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 250px;
+            background: #111;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .product-img div {
+            width: 80%;
+            height: 80%;
+            background: linear-gradient(45deg, #1a1a1a, #0b100b);
+            border-radius: 5px;
+        }
+
+        .product-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .product-price {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* --- Membership Section --- */
+        .membership {
+            margin: 100px 5%;
+            padding: 100px;
+            background: linear-gradient(135deg, #0B100B 0%, #040404 100%);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .membership::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            opacity: 0.1;
+            pointer-events: none;
+        }
+
+        /* --- Footer --- */
+        footer {
+            padding: 100px 5% 50px;
+            border-top: 1px solid var(--glass-border);
+            margin-top: 100px;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 50px;
+        }
+
+        .footer-col h4 {
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 30px;
+            font-size: 0.9rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+        .footer-col ul li {
+            margin-bottom: 15px;
+        }
+
+        .footer-col ul li a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: var(--transition);
+        }
+
+        .footer-col ul li a:hover {
+            color: var(--accent);
+            padding-left: 10px;
+        }
+
+        .footer-bottom {
+            margin-top: 100px;
+            padding-top: 50px;
+            border-top: 1px solid var(--glass-border);
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* --- Animations --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Responsive Mobile Fixes */
+        @media (max-width: 768px) {
+            nav { padding: 20px; }
+            .nav-links { display: none; }
+            .worlds { grid-template-columns: 1fr; }
+            .membership { padding: 50px 20px; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .hero h1 { font-size: 4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="cursor"></div>
+    <div id="cursor-follower"></div>
+
+    <div id="loader">
+        <div class="loader-logo">ZAZA BY CANNA CURATORS™</div>
+    </div>
+
+    <nav>
+        <div class="logo">ZAZA</div>
+        <div class="nav-links">
+            <a href="#afterhours">After Hours™</a>
+            <a href="#social">Social™</a>
+            <a href="#wellness">Wellness™</a>
+            <a href="#living">Living™</a>
+            <a href="#membership">Membership</a>
+            <a href="#journal">Journal</a>
+        </div>
+        <div class="nav-links">
+            <a href="#">Cart (0)</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <!-- Placeholder for Cinematic Background -->
+        <div style="position:absolute; width:100%; height:100%; background: radial-gradient(circle at center, #0B1A0B 0%, #000 100%); z-index: 1;"></div>
+        
+        <div class="hero-content">
+            <p id="hero-sub">The Premium Botanical Ecosystem</p>
+            <h1 id="hero-title">ZAZA BY<br>CANNA CURATORS™</h1>
+            <a href="#shop" class="cta-btn" id="hero-btn">Enter The Universe</a>
+        </div>
+    </section>
+
+    <section class="worlds" id="worlds">
+        <div class="world-card reveal" id="afterhours">
+            <img src="https://images.unsplash.com/photo-1514525253361-bee8718a300c?auto=format&fit=crop&q=80&w=1000" alt="After Hours">
+            <div class="world-content">
+                <span class="world-tag">The Nightlife</span>
+                <h2>After Hours™</h2>
+                <p>Curated smoke culture for the nocturnal elite.</p>
+            </div>
+        </div>
+        <div class="world-card reveal" id="social">
+            <img src="https://images.unsplash.com/photo-1522158633578-d19005a2c739?auto=format&fit=crop&q=80&w=1000" alt="Social">
+            <div class="world-content">
+                <span class="world-tag">Community</span>
+                <h2>Social™</h2>
+                <p>Exclusive connections and immersive experiences.</p>
+            </div>
+        </div>
+        <div class="world-card reveal" id="wellness">
+            <img src="https://images.unsplash.com/photo-1544161515-4af6b1d462c2?auto=format&fit=crop&q=80&w=1000" alt="Wellness">
+            <div class="world-content">
+                <span class="world-tag">The Ritual</span>
+                <h2>Wellness™</h2>
+                <p>Botanical healing and mindful restoration.</p>
+            </div>
+        </div>
+        <div class="world-card reveal" id="living">
+            <img src="https://images.unsplash.com/photo-1551028150-64b9f398f678?auto=format&fit=crop&q=80&w=1000" alt="Living">
+            <div class="world-content">
+                <span class="world-tag">Lifestyle</span>
+                <h2>Living™</h2>
+                <p>High-end apparel and luxury home objects.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="shop-header reveal" id="shop">
+        <h2>Product Universe</h2>
+        <div class="filter-bar">
+            <span class="filter-item active">All</span>
+            <span class="filter-item">Smoke</span>
+            <span class="filter-item">Wellness</span>
+            <span class="filter-item">Apparel</span>
+            <span class="filter-item">Kits</span>
+        </div>
+    </div>
+
+    <section class="product-grid reveal">
+        <!-- Category: Smoke -->
+        <div class="product-card">
+            <div class="product-img"><div></div></div>
+            <h3>Premium Indoor Flower</h3>
+            <p class="product-price">R 450.00</p>
+        </div>
+        <div class="product-card">
+            <div class="product-img"><div></div></div>
+            <h3>ZAZA Gold Pre-Rolls</h3>
+            <p class="product-price">R 180.00</p>
+        </div>
+        <!-- Category: Wellness -->
+        <div class="product-card">
+            <div class="product-img"><div></div></div>
+            <h3>Deep Sleep Tincture</h3>
+            <p class="product-price">R 850.00</p>
+        </div>
+        <div class="product-card">
+            <div class="product-img"><div></div></div>
+            <h3>Muscle Recovery Balm</h3>
+            <p class="product-price">R 550.00</p>
+        </div>
+        <!-- Category: Living -->
+        <div class="product-card">
+            <div class="product-img"><div></div></div>
+            <h3>Monogram Studio Hoodie</h3>
+            <p class="product-price">R 1,200.00</p>
+        </div>
+        <div class="product-card">
+            <div class="product-img"><div></div></div>
+            <h3>Botanical Aroma Diffuser</h3>
+            <p class="product-price">R 2,400.00</p>
+        </div>
+    </section>
+
+    <section class="membership reveal" id="membership">
+        <span class="world-tag">Exclusive Access</span>
+        <h2 style="font-size: 3.5rem; margin-bottom: 20px;">Private Members Club</h2>
+        <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto 40px;">Gain access to exclusive product drops, private session invites, and the full ZAZA loyalty ecosystem.</p>
+        <button class="cta-btn" style="opacity: 1;">Request Invitation</button>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-col">
+                <div class="logo">ZAZA</div>
+                <p style="color: var(--text-muted); margin-top: 20px; font-size: 0.8rem;">The ultimate intersection of botanical science and luxury culture.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Ecosystem</h4>
+                <ul>
+                    <li><a href="#">After Hours™</a></li>
+                    <li><a href="#">Social™</a></li>
+                    <li><a href="#">Wellness™</a></li>
+                    <li><a href="#">Living™</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Legal</h4>
+                <ul>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Membership Agreement</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Newsletter</h4>
+                <div style="display:flex; gap:10px;">
+                    <input type="email" placeholder="Email Address" style="background:transparent; border:1px solid var(--glass-border); padding:10px; color:white; font-size:0.8rem; width:100%;">
+                    <button style="background:var(--accent); border:none; padding:10px 20px; font-weight:bold;">Join</button>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div>© 2026 ZAZA BY CANNA CURATORS™. All Rights Reserved.</div>
+            <div>Pretoria, South Africa</div>
+        </div>
+    </footer>
+
+    <script>
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        const follower = document.getElementById('cursor-follower');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+            
+            setTimeout(() => {
+                follower.style.left = e.clientX - 16 + 'px';
+                follower.style.top = e.clientY - 16 + 'px';
+            }, 50);
+        });
+
+        // Loader
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                setTimeout(() => {
+                    loader.style.display = 'none';
+                    animateHero();
+                }, 1000);
+            }, 1500);
+        });
+
+        // Hero Animations
+        function animateHero() {
+            const sub = document.getElementById('hero-sub');
+            const title = document.getElementById('hero-title');
+            const btn = document.getElementById('hero-btn');
+
+            sub.style.transition = 'all 1s ease 0.2s';
+            sub.style.opacity = '1';
+            sub.style.transform = 'translateY(0)';
+
+            title.style.transition = 'all 1.2s ease 0.4s';
+            title.style.opacity = '1';
+            title.style.transform = 'translateY(0)';
+
+            btn.style.transition = 'all 1s ease 0.8s';
+            btn.style.opacity = '1';
+        }
+
+        // Scroll Reveals
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        reveals.forEach(reveal => observer.observe(reveal));
+
+        // Hover Effect on buttons for cursor
+        document.querySelectorAll('a, button, .world-card').forEach(item => {
+            item.addEventListener('mouseenter', () => {
+                follower.style.width = '70px';
+                follower.style.height = '70px';
+                follower.style.background = 'rgba(0, 255, 136, 0.1)';
+            });
+            item.addEventListener('mouseleave', () => {
+                follower.style.width = '40px';
+                follower.style.height = '40px';
+                follower.style.background = 'transparent';
+            });
+        });
+    </script>
+</body>
+</html>
